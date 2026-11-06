@@ -1,0 +1,21 @@
+<h2>Disponibilidad de servicios</h2>
+
+<div class="columns">
+    <section>
+            <h3>Disponibles</h3>
+            <ul id="available-list">
+                {{#each availableServices}}
+                    <li data-id="{{_id}}"> {{name}} - {{duration}} min - ${{price}}</li>
+                {{/each}}
+            </ul>
+    </section>
+
+    <section>
+        <h3>No disponibles</h3>
+        <ul id="unavailable-list">
+            {{#each unavailableServices}}
+                <li data-id="{{_id}}"> {{name}} - {{duration}} min - ${{price}}</li>
+            {{/each}}
+        </ul>
+    </section>
+</div>

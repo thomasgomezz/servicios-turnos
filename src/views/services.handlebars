@@ -1,0 +1,29 @@
+<h2>Services</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Descripcion</th>
+            <th>Duracion</th>
+            <th>Precio</th>
+            <th>Categoria</th>
+            <th>Disponible</th>
+        </tr>
+    </thead>
+
+    <tbody id="services-body">
+        {{#each services}}
+        <tr data-id="{{_id}}">
+            <td>{{name}}</td>
+            <td>{{description}}</td>
+            <td>{{duration}}</td>
+            <td>{{price}}</td>
+            <td>{{category}}</td>
+            <td>{{#if available}}Sí {{else}} No{{/if}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan="6">No hay servicios cargados.</td></tr>
+        {{/each}}
+    </tbody>
+</table>
