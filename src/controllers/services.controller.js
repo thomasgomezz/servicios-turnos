@@ -44,6 +44,7 @@ export const createService = async (req, res) =>
 {
     try{
         const newService = await servicesService.createService(req.body);
+        req.app.get("io").emit("serviceCreated", newService); 
         res.status(201).json(newService);
     }catch(error)
     {
@@ -55,6 +56,7 @@ export const createService = async (req, res) =>
 export const updateService = async(req, res) => {
     try{
         const updated = await servicesService.updateService(req.params.sid, req.body);
+        req.app.get("io").emit("serviceUpdated", updated);
         res.status(200).json(updated);
     }catch(error)
     {
@@ -67,6 +69,7 @@ export const deleteService = async(req, res) =>
 {
     try{
         const deleted = await servicesService.deleteService(req.params.sid);
+        req.app.get("io").emit("serviceDeleted", req.params.sid);
         res.status(200).json({message: "Servicio eliminado.", service: deleted});
     }catch(error)
     {
