@@ -26,6 +26,13 @@ class BookingsDAO {
          if (!mongoose.isValidObjectId(id)) return null;
         return await bookingModel.findByIdAndUpdate(id, data, { new: true });
     }
+
+        //Devuelve la reserva con los datos completos de cada servicio (solo para consultar)
+    async getByIdWithServices(id)
+    {
+        if (!mongoose.isValidObjectId(id)) return null;
+        return await bookingModel.findById(id).populate("services.service");
+    }
 }
 
 export default new BookingsDAO();

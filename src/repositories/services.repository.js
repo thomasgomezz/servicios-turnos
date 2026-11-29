@@ -8,6 +8,11 @@ class ServicesRepository{
         return await servicesDao.getAll();
     }
 
+        async getPaginated(filter, options)
+    {
+        return await servicesDao.getPaginated(filter, options);
+    }
+
     async getById(id)
     {
         return await servicesDao.getById(id);

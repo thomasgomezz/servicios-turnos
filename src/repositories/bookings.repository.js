@@ -14,6 +14,11 @@ class BookingsRepository {
         return await bookingsDao.getById(id);
     }
 
+        async getByIdWithServices(id)
+    {
+        return await bookingsDao.getByIdWithServices(id);
+    }
+
     async update(id, data)
     {
         return await bookingsDao.update(id, data);

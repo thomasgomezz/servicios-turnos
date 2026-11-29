@@ -9,6 +9,20 @@ class ServicesDAO {
         return await serviceModel.find().lean();    //lean -> devuelve los objetos simples en vez de doc de mongoose
     }
 
+        //Devuelve una página de servicios + el total que cumple el filtro
+    async getPaginated(filter, { skip, limit, sort })
+    {
+        const docs = await serviceModel.find(filter)
+            .sort(sort)     //ej: { price: 1 } -> ordena por precio ascendente
+            .skip(skip)     //cuántos saltea (las páginas anteriores)
+            .limit(limit)   //cuántos trae
+            .lean();
+
+        const total = await serviceModel.countDocuments(filter);  //total sin paginar
+
+        return { docs, total };
+    }
+
     //Devuelve el servicio o null si no existe
     async getById(id)
     {

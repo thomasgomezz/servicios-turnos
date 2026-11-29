@@ -18,11 +18,10 @@ const handlerError = (res, error) => {
 };
 
 //GET /api/services
- export const getServices = async (req, res) => {
+export const getServices = async (req, res) => {
     try{
-        const {category, available} = req.query;
-        const services = await servicesService.getServices({category, available });
-        res.status(200).json(services);
+        const result = await servicesService.getServicesPaginated(req.query);
+        res.status(200).json(result);
     }catch(error)
     {
         handlerError(res, error);

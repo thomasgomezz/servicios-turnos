@@ -57,10 +57,10 @@ class BookingsService {
     }
 
 
-    //Devuelve una reserva por id
+        //Devuelve una reserva por id, con los datos completos de sus servicios
     async getBookingById(id)
     {
-        const booking = await bookingsRepository.getById(id);
+        const booking = await bookingsRepository.getByIdWithServices(id);
 
         if (!booking) {
             throw createError("Reserva no encontrada.", "not_found");
@@ -69,35 +69,38 @@ class BookingsService {
         return booking;
     }
 
-    //Agrega un servicio a una reserva, si ya está... suma 1 a quantity
+       //Agrega un servicio a una reserva, si ya está... suma 1 a quantity
     async addServiceToBooking(bid, sid) {
-    //1. ¿Existe la reserva? (si no, getBookingById lanza el 404)
-    const booking = await this.getBookingById(bid);
+        //1. ¿Existe la reserva? (sin populate, porque necesitamos comparar ids)
+        const booking = await bookingsRepository.getById(bid);
+        if (!booking) {
+            throw createError("Reserva no encontrada.", "not_found");
+        }
 
-    //2. ¿Existe el servicio? (si no, getServiceById lanza el 404)
-    const service = await servicesService.getServiceById(sid);
+        //2. ¿Existe el servicio? (si no, getServiceById lanza el 404)
+        const service = await servicesService.getServiceById(sid);
 
-    //3. Copiamos los servicios de la reserva a una lista simple
-    const services = booking.services.map((s) => ({
-        service: s.service,
-        quantity: s.quantity,
-    }));
+        //3. Copiamos los servicios de la reserva a una lista simple
+        const services = booking.services.map((s) => ({
+            service: s.service,
+            quantity: s.quantity,
+        }));
 
-    //4. Regla de negocio: si el servicio ya estaba, se suma 1 a quantity
-    //Los ids de Mongo son objetos, asi que se comparan como texto (con === darian siempre false)
-    const item = services.find(
-        (s) => s.service.toString() === service._id.toString()
-    );
+        //4. Regla de negocio: si el servicio ya estaba, se suma 1 a quantity
+        //Los ids de Mongo son objetos, asi que se comparan como texto (con === darian siempre false)
+        const item = services.find(
+            (s) => s.service.toString() === service._id.toString()
+        );
 
-    if (item) {
-        item.quantity += 1;
-    } else {
-        services.push({ service: service._id, quantity: 1 });
+        if (item) {
+            item.quantity += 1;
+        } else {
+            services.push({ service: service._id, quantity: 1 });
+        }
+
+        //5. Guardamos solo el campo que cambio (solo ids, nunca el servicio completo)
+        return await bookingsRepository.update(booking._id, { services });
     }
-
-    //5. Guardamos solo el campo que cambio
-    return await bookingsRepository.update(booking._id, { services });
-}
 }
 
 export default new BookingsService();
