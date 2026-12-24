@@ -30,7 +30,6 @@ class ServicesService {
     }
 
     //Devuelve servicios con filtros, paginación y ordenamiento
-    //Devuelve servicios con filtros, paginación y ordenamiento
     async getServicesPaginated(query = {}) {
         const { category, available } = query;
 
