@@ -10,7 +10,6 @@ export const createBookingSchema = z.object({
     clientEmail: z.string().trim().email("El clientEmail no es válido."),
     date: z.string().trim().min(1, "La date es obligatoria."),
     time: z.string().trim().min(1, "El time es obligatorio."),
-    status: z.string().trim().optional(),  //si no viene, el service pone "pending"
 });
 
 //Agregar servicio a reserva -> se validan los params de la URL

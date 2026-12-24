@@ -24,7 +24,7 @@ class BookingsService {
             clientEmail: bookingData.clientEmail,
             date: bookingData.date,
             time: bookingData.time,
-            status: bookingData.status ?? "pending",  //Si no manda status, queda "pending"
+            status: "pending",  //Si no manda status, queda "pending"
             services: [],
         };
 
