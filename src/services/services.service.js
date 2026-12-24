@@ -3,8 +3,7 @@ import servicesRepository from "../repositories/services.repository.js";
 //service -> Contiene reglas de negocio, no conoce req/res
 
 //Crea un error con un  "type": el service dice QUE paso
-function createError(message, type)
-{
+function createError(message, type) {
     const error = new Error(message);
     error.type = type;
     return error;
@@ -13,14 +12,13 @@ function createError(message, type)
 class ServicesService {
     //Devuelve los servicios. Acepta filtros opcionales {category, available}
 
-    async getServices(filters = {})
-    {
-        const {category, available } = filters; 
+    async getServices(filters = {}) {
+        const { category, available } = filters;
         let services = await servicesRepository.getAll();
 
         if (category) {
             services = services.filter(
-            (s) => s.category.toLowerCase() === category.toLowerCase()
+                (s) => s.category.toLowerCase() === category.toLowerCase()
             );
         }
 
@@ -31,39 +29,40 @@ class ServicesService {
         return services;
     }
 
-        //Devuelve servicios con filtros, paginación y ordenamiento
-    async getServicesPaginated(query = {})
-    {
-        const { category, available, sortBy, order } = query;
+    //Devuelve servicios con filtros, paginación y ordenamiento
+    //Devuelve servicios con filtros, paginación y ordenamiento
+    async getServicesPaginated(query = {}) {
+        const { category, available } = query;
 
-        //page y limit llegan como texto. Si no vienen o son inválidos, usamos 1 y 10
+        //Valores por defecto: page 1 y limit 10 (máximo 100)
         const page = Math.max(Number(query.page) || 1, 1);
-        const limit = Math.max(Number(query.limit) || 10, 1);
+        const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 100);
 
         //1- Armamos el filtro para MongoDB
         const filter = {};
         if (category) {
-            filter.category = { $regex: `^${category}$`, $options: "i" }; //igual, sin importar mayúsculas
+            //Escapamos los símbolos especiales, por ejemplo un paréntesis
+            const safeCategory = category.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            filter.category = { $regex: `^${safeCategory}$`, $options: "i" };
         }
         if (available === "true") filter.available = true;
         if (available === "false") filter.available = false;
 
-        //2- Ordenamiento: solo por campos permitidos
-        const SORT_FIELDS = ["name", "price", "duration", "category", "createdAt"];
-        const sort = {};
-        if (SORT_FIELDS.includes(sortBy)) {
-            sort[sortBy] = order === "desc" ? -1 : 1;  //1 = ascendente, -1 = descendente
-        }
+        //2- Ordenamiento: por defecto, precio ascendente
+        const sortBy = query.sortBy === "duration" ? "duration" : "price";
+        const order = query.order === "desc" ? -1 : 1;
+        const sort = { [sortBy]: order, _id: 1 };  //_id desempata si hay valores iguales
 
         //3- Pedimos la página
         const skip = (page - 1) * limit;
         const { docs, total } = await servicesRepository.getPaginated(filter, { skip, limit, sort });
 
-        //4- Metadatos de paginación
+        //4- Respuesta con los metadatos
         const totalPages = Math.ceil(total / limit);
 
         return {
-            services: docs,
+            status: "success",
+            payload: docs,
             total,
             page,
             limit,
@@ -73,8 +72,7 @@ class ServicesService {
         };
     }
 
-    async getServiceById(id)
-    {
+    async getServiceById(id) {
         const service = await servicesRepository.getById(id);
 
         if (!service) {
@@ -83,25 +81,22 @@ class ServicesService {
         return service;
     }
 
-    async createService(serviceData)
-    {
+    async createService(serviceData) {
         //Los datos ya llegan validados y limpios por Zod
-        return await servicesRepository.create(newService);
+        return await servicesRepository.create(serviceData);
     }
 
-    async updateService(id, updateData) 
-    {
-        const updated = await servicesRepository.update(id, cleanData);
+    async updateService(id, updateData) {
+        const updated = await servicesRepository.update(id, updateData);
 
         if (!updated) {
-            throw createError ("Servicio no encontrado.", "not_found");
+            throw createError("Servicio no encontrado.", "not_found");
         }
 
         return updated;
     }
 
-    async deleteService(id)
-    {
+    async deleteService(id) {
         const deleted = await servicesRepository.delete(id);
 
         if (!deleted) {

@@ -8,8 +8,8 @@ const objectId = (campo) =>
 export const createBookingSchema = z.object({
     clientName: z.string().trim().min(1, "El clientName es obligatorio."),
     clientEmail: z.string().trim().email("El clientEmail no es válido."),
-    date: z.string().trim().min(1, "La date es obligatoria."),
-    time: z.string().trim().min(1, "El time es obligatorio."),
+    date: z.iso.date("La date debe ser una fecha válida con formato YYYY-MM-DD."),
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "El time debe tener formato HH:mm."),
 });
 
 //Agregar servicio a reserva -> se validan los params de la URL

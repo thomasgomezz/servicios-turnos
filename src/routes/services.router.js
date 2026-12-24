@@ -7,13 +7,13 @@ import {
     deleteService,
 } from "../controllers/services.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { createServiceSchema, updateServiceSchema } from "../schemas/services.schema.js";
+import { createServiceSchema, updateServiceSchema, serviceIdSchema, getServicesQuerySchema } from "../schemas/services.schema.js";
 
 
 const router = Router();        // = router = express.Router();
 
 //Get/api/services
-router.get("/", getServices);
+router.get("/", validate(getServicesQuerySchema, "query"), getServices);
 
 //Buscar un servicio por id
 router.get("/:sid", getServiceById);
@@ -25,6 +25,6 @@ router.post("/", validate(createServiceSchema), createService);
 router.delete("/:sid", deleteService);
 
 //PUT -> actualizar un servicio (primero valida con Zod)
-router.put("/:sid", validate(updateServiceSchema), updateService);
+router.put("/:sid", validate(serviceIdSchema, "params"), validate(updateServiceSchema), updateService);
     
 export default router;

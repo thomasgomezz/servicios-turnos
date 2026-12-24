@@ -6,8 +6,8 @@ export const validate = (schema, source = "body") => (req, res, next) => {
 
     //Si los datos no cumplen el esquema, cortamos acá con 400
     if (!result.success) {
-        const errors = result.error.issues.map(
-            (issue) => `${issue.path.join(".")}: ${issue.message}`
+        const errors = result.error.issues.map((issue) =>
+            issue.path.length > 0 ? `${issue.path.join(".")}: ${issue.message}` : issue.message
         );
         return res.status(400).json({ error: "Datos inválidos.", details: errors });
     }
