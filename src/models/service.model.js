@@ -14,7 +14,7 @@ const serviceSchema = new mongoose.Schema({
     duration: {
         type: Number, 
         required: true,
-        min: 15
+        min: 1
     },
     price: {
         type: Number, 

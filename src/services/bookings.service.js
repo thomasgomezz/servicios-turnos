@@ -5,10 +5,6 @@ import servicesService  from "./services.service.js"
 //Service -> contiene reglas de negocio, no conoce req, res
 //-----------------------------------------------------------
 
-//Campos que hay que mandar si o si al crear una reserva
-//(status y services no estan: status tiene un valor por defecto y services arranca vacio)
-const REQUIRED_FIELDS = ["clientName", "clientEmail", "date", "time"]
-//Crea un error con un type
 function createError(message, type)
 {
     const error = new Error(message);
@@ -17,32 +13,11 @@ function createError(message, type)
 }
 
 class BookingsService {
-    //Crea una reserva. Aplica las reglas: campos obligatorios, email valido
+    //Crea una reserva. Los datos ya llegan validados por Zod
     //status por defecto "pending" y services siempre vacio al nacer
 
     async createBooking(bookingData)
     {
-        //missing fields -> campos faltantes
-        const missingFields = REQUIRED_FIELDS.filter(
-            (field) =>
-                bookingData?.[field] === undefined ||
-                bookingData?.[field] === null ||
-                bookingData?.[field] === ""
-        );
-
-        if (missingFields.length > 0) 
-        {
-            throw createError(
-                `Reserva incompleta. Faltan: ${missingFields.join(", ")}`,
-                "validation"
-            );
-        }
-
-        //Chequeo simple de mail
-        if (!/^\S+@\S+\.\S+$/.test(bookingData.clientEmail)) {
-            throw createError("El clientEmail no es válido.", "validation");
-        }
-
         //Armamos la reserva con los campos permitidos
         const newBooking = {
             clientName: bookingData.clientName,

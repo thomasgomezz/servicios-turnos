@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import {bookingModel} from "../models/booking.model.js";
 //----------------------------------------------------------
-//DAO -> Lee y escribe y directamente en el archivo JSON
+//DAO -> habla directo con MongoDB a través del modelo
 //----------------------------------------------------------
 
 class BookingsDAO {
